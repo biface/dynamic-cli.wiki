@@ -6,7 +6,7 @@ file, not in code.
 
 ## Documents
 
-- [Configuration syntax reference](CONFIG_SYNTAX_REFERENCE) — structure of the configuration file: metadata, global options, commands, arguments, options, types and validation rules
+- [Configuration syntax reference](Configuration_Syntax_Reference) — structure of the configuration file: metadata, global options, commands, arguments, options, types and validation rules
 - [REPL directives](REPL_DIRECTIVES) — the `:help`, `:load`, `:quit` and `:exit` directives, and how to rename or translate them
 - [Plugin guide](PLUGIN_GUIDE) — static and WASM plugins, builtin plugins
 
