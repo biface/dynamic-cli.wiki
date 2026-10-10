@@ -6,7 +6,7 @@ file, not in code.
 
 ## Documents
 
-- [Configuration syntax reference](Configuration_Syntax_Reference) — structure of the configuration file: metadata, global options, commands, arguments, options, types and validation rules
+- [Configuration syntax reference](Configuration-Syntax-Reference) — structure of the configuration file: metadata, global options, commands, arguments, options, types and validation rules
 - [REPL directives](REPL_DIRECTIVES) — the `:help`, `:load`, `:quit` and `:exit` directives, and how to rename or translate them
 - [Plugin guide](PLUGIN_GUIDE) — static and WASM plugins, builtin plugins
 
@@ -18,7 +18,7 @@ commande dans un fichier de configuration, pas dans le code._
 
 ## Documents
 
-- [Référence de syntaxe de la configuration](CONFIG_SYNTAX_REFERENCE.fr) — structure du fichier de configuration : metadata, options globales, commandes, arguments, options, types et règles de validation
+- [Référence de syntaxe de la configuration](Référence-de-Syntaxe-‐-Fichier-de-Configuration-dynamic‐cli) — structure du fichier de configuration : metadata, options globales, commandes, arguments, options, types et règles de validation
 - [Directives du REPL](REPL_DIRECTIVES.fr) — les directives `:help`, `:load`, `:quit` et `:exit`, et comment les renommer ou les traduire
 - [Guide des plugins](PLUGIN_GUIDE.fr) — plugins statiques et WASM, plugins intégrés
 
