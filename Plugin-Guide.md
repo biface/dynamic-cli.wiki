@@ -1,4 +1,4 @@
-# Plugin Design Guide — `dynamic-cli`
+# Plugin Design
 
 **English** | **[Français](PLUGIN_GUIDE.fr)**
 

@@ -1,3 +1,5 @@
+# Fichier de configuration des commandes
+
 **[English](CONFIG_SYNTAX_REFERENCE)** | **Français**
 
 **Version** : 1.0  

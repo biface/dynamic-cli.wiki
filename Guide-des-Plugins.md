@@ -1,4 +1,4 @@
-# Guide de conception de plugins — `dynamic-cli`
+# Conception de plugins
 
 **[English](PLUGIN_GUIDE)** | **Français**
 

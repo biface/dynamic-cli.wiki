@@ -6,9 +6,9 @@ file, not in code.
 
 ## Documents
 
-- [Configuration syntax reference](Configuration-Syntax-Reference) — structure of the configuration file: metadata, global options, commands, arguments, options, types and validation rules
-- [REPL directives](REPL_DIRECTIVES) — the `:help`, `:load`, `:quit` and `:exit` directives, and how to rename or translate them
-- [Plugin guide](PLUGIN_GUIDE) — static and WASM plugins, builtin plugins
+- [Configuration syntax reference](Syntax-Reference) — structure of the configuration file: metadata, global options, commands, arguments, options, types and validation rules
+- [REPL directives](REPL-Directives) — the `:help`, `:load`, `:quit` and `:exit` directives, and how to rename or translate them
+- [Plugin guide](Plugin-Guide) — static and WASM plugins, builtin plugins
 
 # 🇫🇷 Wiki de dynamic-cli
 
@@ -18,9 +18,9 @@ commande dans un fichier de configuration, pas dans le code._
 
 ## Documents
 
-- [Référence de syntaxe de la configuration](Référence-de-Syntaxe-‐-Fichier-de-Configuration-dynamic‐cli) — structure du fichier de configuration : metadata, options globales, commandes, arguments, options, types et règles de validation
-- [Directives du REPL](REPL_DIRECTIVES.fr) — les directives `:help`, `:load`, `:quit` et `:exit`, et comment les renommer ou les traduire
-- [Guide des plugins](PLUGIN_GUIDE.fr) — plugins statiques et WASM, plugins intégrés
+- [Référence de syntaxe de la configuration](Référence-de-Syntaxe) — structure du fichier de configuration : metadata, options globales, commandes, arguments, options, types et règles de validation
+- [Directives du REPL](Directives-REPL) — les directives `:help`, `:load`, `:quit` et `:exit`, et comment les renommer ou les traduire
+- [Guide des plugins](Guide-des-Plugins) — plugins statiques et WASM, plugins intégrés
 
 ---
 

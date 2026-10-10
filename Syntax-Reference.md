@@ -1,4 +1,4 @@
-# Configuration File Syntax Reference - dynamic-cli
+# Commands Configuration File Syntax
 
 **English** | **[Français](CONFIG_SYNTAX_REFERENCE.fr)**
 

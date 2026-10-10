@@ -1,4 +1,4 @@
-# REPL Directives - dynamic-cli
+# REPL Directives Configuration
 
 **English** | **[Français](REPL_DIRECTIVES.fr)**
 
