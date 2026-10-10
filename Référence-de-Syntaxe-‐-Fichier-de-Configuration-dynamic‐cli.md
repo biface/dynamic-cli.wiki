@@ -1,5 +1,3 @@
-# Référence de Syntaxe - Fichier de Configuration dynamic-cli
-
 **[English](CONFIG_SYNTAX_REFERENCE)** | **Français**
 
 **Version** : 1.0  
