@@ -1,11 +1,11 @@
 **[Home](Home)**
 
 **English**
-- [Configuration syntax](CONFIG_SYNTAX_REFERENCE)
-- [REPL directives](REPL_DIRECTIVES)
-- [Plugin guide](PLUGIN_GUIDE)
+- [Configuration syntax](Syntax-Reference)
+- [REPL directives](REPL-Directives)
+- [Plugin guide](Plugin-Guide)
 
 **Français**
-- [Syntaxe de configuration](CONFIG_SYNTAX_REFERENCE.fr)
-- [Directives du REPL](REPL_DIRECTIVES.fr)
-- [Guide des plugins](PLUGIN_GUIDE.fr)
+- [Syntaxe de configuration](Référence-de-Syntaxe)
+- [Directives du REPL](Directives-REPL)
+- [Guide des plugins](Guide-des-Plugins)
