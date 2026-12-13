@@ -1,6 +1,6 @@
 # Conception de plugins
 
-**[English](PLUGIN_GUIDE)** | **Français**
+**[English](Plugin-Guide)** | **Français**
 
 >Prise en main de la réalisation et de l'enregistrement de plugins pour une application tierce utilisant le crate `dynamic-cli`.
 
@@ -11,7 +11,7 @@
   * implémentation des plugins encapsulés en environnement WASM : [`WasmPlugin`](https://github.com/biface/dcli/issues/23)
 * **Dernière mise à jour** : 2026-10-10 (v0.10.0)
 
-Voir aussi : [Référence de syntaxe de la configuration](CONFIG_SYNTAX_REFERENCE.fr) · [Directives du REPL](REPL_DIRECTIVES.fr)
+Voir aussi : [Référence de syntaxe de la configuration](Référence-de-Syntaxe) · [Directives du REPL](Directives-REPL)
 
 ---
 
@@ -63,7 +63,7 @@ En d'autres termes, un plugin — statique ou WASM — ne déclare jamais ses pr
 
 Qu'un handler provienne d'un plugin statique, d'un plugin WASM, ou d'un appel direct à `CliBuilder::register_sync_handler()`, chacun respecte le même formalisme d'enregistrement dans le fichier de configuration YAML.
 
-Une entrée de commande nomme une `implementation`, et *quelque chose* doit fournir un handler sous ce nom exact au moment où `CliBuilder::build()` s'exécute. Pour plus d'éléments sur la configuration YAML, voir la [Référence de syntaxe de la configuration](CONFIG_SYNTAX_REFERENCE.fr).
+Une entrée de commande nomme une `implementation`, et *quelque chose* doit fournir un handler sous ce nom exact au moment où `CliBuilder::build()` s'exécute. Pour plus d'éléments sur la configuration YAML, voir la [Référence de syntaxe de la configuration](Référence-de-Syntaxe).
 
 ```yaml
 commands:
@@ -172,7 +172,7 @@ CliBuilder::new()
     .run()
 ```
 
-Ce sont des commandes ordinaires de l'application. Depuis la v0.10.0, le REPL dispose aussi de ses propres directives `:help`, `:quit` et `:exit`, présentes que ces commandes existent ou non (voir [Directives du REPL](REPL_DIRECTIVES.fr)). Les deux ne se gênent pas : dans le REPL, `exit` exécute la commande `system_exit` et `:exit` la directive.
+Ce sont des commandes ordinaires de l'application. Depuis la v0.10.0, le REPL dispose aussi de ses propres directives `:help`, `:quit` et `:exit`, présentes que ces commandes existent ou non (voir [Directives du REPL](Directives-REPL)). Les deux ne se gênent pas : dans le REPL, `exit` exécute la commande `system_exit` et `:exit` la directive.
 
 #### Callback d'arrêt (shutdown)
 
@@ -357,7 +357,7 @@ impl CommandHandler for ValidateConfigHandler {
 }
 ```
 
-Voici le fichier `commands.yml` complet de `chrom-rs`, avec la commande `validate-config` du plugin intégrée à côté de la commande `run` existante. Il écrit tous les champs des options — `short`, `long`, `default`, `choices` — y compris ceux qui sont facultatifs et pourraient être omis (voir la [Référence de syntaxe de la configuration](CONFIG_SYNTAX_REFERENCE.fr)) :
+Voici le fichier `commands.yml` complet de `chrom-rs`, avec la commande `validate-config` du plugin intégrée à côté de la commande `run` existante. Il écrit tous les champs des options — `short`, `long`, `default`, `choices` — y compris ceux qui sont facultatifs et pourraient être omis (voir la [Référence de syntaxe de la configuration](Référence-de-Syntaxe)) :
 
 ```yaml
 metadata:
@@ -725,7 +725,7 @@ Aucun autre export optionnel n'existe dans cette version.
 
 #### Sérialisation des arguments
 
-Les arguments du handler sont sérialisés dans un tampon d'octets avant de traverser la frontière hôte/guest, sous la forme d'une table associant à chaque nom d'argument ou d'option sa valeur. Seules les valeurs scalaires passent : les options répétables (voir la [Référence de syntaxe de la configuration](CONFIG_SYNTAX_REFERENCE.fr#options-répétables)) sont laissées de côté, car l'ABI WASM leur est antérieure et n'a pas été étendue pour les transporter.
+Les arguments du handler sont sérialisés dans un tampon d'octets avant de traverser la frontière hôte/guest, sous la forme d'une table associant à chaque nom d'argument ou d'option sa valeur. Seules les valeurs scalaires passent : les options répétables (voir la [Référence de syntaxe de la configuration](Référence-de-Syntaxe#options-répétables)) sont laissées de côté, car l'ABI WASM leur est antérieure et n'a pas été étendue pour les transporter.
 
 **YAML est le format par défaut**, cohérent avec le principe config-first du framework. Un auteur de plugin qui préfère JSON peut le demander côté hôte via `WasmPlugin::with_format(WasmSerializationFormat::Json)` — c'est un réglage côté hôte ; le guest doit simplement être écrit pour analyser le format que l'hôte est configuré pour envoyer.
 
@@ -913,5 +913,5 @@ Chacune de ces pistes constituerait une nouvelle décision explicitement version
   une implémentation de référence complète.
 - [Module `plugin::wasm`](https://docs.rs/dynamic-cli/latest/dynamic_cli/plugin/wasm/index.html) (docs.rs, feature `wasm-plugins`) — `WasmPlugin`,
   `WasmSerializationFormat`, l'API Rust du loader WASM.
-- [Référence de syntaxe de la configuration](CONFIG_SYNTAX_REFERENCE.fr) —
+- [Référence de syntaxe de la configuration](Référence-de-Syntaxe) —
   syntaxe complète de configuration YAML des commandes.

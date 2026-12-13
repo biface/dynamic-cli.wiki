@@ -1,6 +1,6 @@
 # REPL Directives Configuration
 
-**English** | **[Français](REPL_DIRECTIVES.fr)**
+**English** | **[Français](Directives-REPL)**
 
 *Since v0.10.0 ([DA-030](https://github.com/biface/dcli/issues/92)).*  
 **Last Updated**: 2026-10-10
@@ -105,7 +105,7 @@ rules are checked by the configuration validator, which
 
 Directive names are never compared with command names, since a directive
 is always typed with its `:`. Conversely, **command names and aliases may
-not start with `:`** (see [Command Definition](CONFIG_SYNTAX_REFERENCE#command-definition)).
+not start with `:`** (see [Command Definition](Syntax-Reference#command-definition)).
 
 ## Behaviour
 
@@ -118,7 +118,7 @@ not start with `:`** (see [Command Definition](CONFIG_SYNTAX_REFERENCE#command-d
   application command. When the word is a directive name or alias (as
   configured) and the application has no command of that name, the error
   suggests the directive (`:quit`).
-  The [Complete Example](CONFIG_SYNTAX_REFERENCE#complete-example) of the
+  The [Complete Example](Syntax-Reference#complete-example) of the
   configuration reference declares its own `exit`
   command: there, `exit` runs that command and `:exit` the directive.
 - **`:load` scripts**: each line runs as if typed, directives included,

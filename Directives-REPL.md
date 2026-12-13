@@ -1,6 +1,6 @@
 # Configuration des directives du REPL
 
-**[English](REPL_DIRECTIVES)** | **Français**
+**[English](REPL-Directives)** | **Français**
 
 *Depuis la v0.10.0 ([DA-030](https://github.com/biface/dcli/issues/92)).*  
 **Dernière mise à jour** : 2026-10-10
@@ -107,7 +107,7 @@ autres règles sont vérifiées par le validateur de configuration, que
 Les noms de directive ne sont jamais comparés aux noms de commande,
 puisqu'une directive se saisit toujours avec son `:`. À l'inverse, **les
 noms et alias de commande ne peuvent pas commencer par `:`** (voir
-[Définition de commande](CONFIG_SYNTAX_REFERENCE.fr#définition-de-commande)).
+[Définition de commande](Référence-de-Syntaxe#définition-de-commande)).
 
 ## Comportement
 
@@ -120,7 +120,7 @@ noms et alias de commande ne peuvent pas commencer par `:`** (voir
   commandes de l'application. Quand le mot est un nom ou un alias de
   directive (tel que configuré) et que l'application n'a pas de commande
   de ce nom, l'erreur suggère la directive (`:quit`).
-  L'[exemple complet](CONFIG_SYNTAX_REFERENCE.fr#exemple-complet) de la
+  L'[exemple complet](Référence-de-Syntaxe#exemple-complet) de la
   référence de configuration déclare sa propre commande `quitter` :
   `quitter` y exécute cette commande, `:quit` la directive (ou
   `:quitter` avec la redéfinition de l'[exemple](#exemple) de cette page).

@@ -1,6 +1,6 @@
 # Commands Configuration File Syntax
 
-**English** | **[Français](CONFIG_SYNTAX_REFERENCE.fr)**
+**English** | **[Français](Référence-de-Syntaxe)**
 
 **Version**: 1.0  
 **Last Updated**: 2026-10-10  
@@ -27,7 +27,7 @@
 - [Complete Example](#complete-example)
 - [Best Practices](#best-practices)
 
-See also: [REPL Directives](REPL_DIRECTIVES) · [Plugin Guide](PLUGIN_GUIDE)
+See also: [REPL Directives](REPL-Directives) · [Plugin Guide](Plugin-Guide)
 
 ---
 
@@ -112,7 +112,7 @@ directives:        # Optional: overrides of the REPL directives
 
 `metadata` and `commands` are required. `global_options` is optional and
 defaults to an empty list. `directives` is optional: see
-[REPL Directives](REPL_DIRECTIVES).
+[REPL Directives](REPL-Directives).
 
 ---
 
@@ -425,7 +425,7 @@ Detailed breakdown of a single command.
 - Primary identifier for the command
 - Used in CLI: `myapp <name>`
 - Convention: lowercase, no spaces, use hyphens for multi-word (e.g., `run-simulation`)
-- May not start with `:`, which marks [REPL directives](REPL_DIRECTIVES)
+- May not start with `:`, which marks [REPL directives](REPL-Directives)
 
 **`aliases`** (array of strings, optional, default `[]`):
 - Alternative names for the same command
@@ -1225,12 +1225,14 @@ Processing... Done.
 dataproc > export results.csv
 Results exported to results.csv
 
-dataproc > help export
-Command: export
-Description: Export results to file
+dataproc > :help export
+export — Export results to file
+
+USAGE:
+    export <output-file> [options] [global options]
 ...
 
-dataproc > exit
+dataproc > :quit
 Goodbye!
 ```
 

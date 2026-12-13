@@ -1,6 +1,6 @@
 # Fichier de configuration des commandes
 
-**[English](CONFIG_SYNTAX_REFERENCE)** | **Français**
+**[English](Syntax-Reference)** | **Français**
 
 **Version** : 1.0  
 **Dernière mise à jour** : 2026-10-10  
@@ -27,7 +27,7 @@
 - [Exemple complet](#exemple-complet)
 - [Bonnes pratiques](#bonnes-pratiques)
 
-Voir aussi : [Directives du REPL](REPL_DIRECTIVES.fr) · [Guide des plugins](PLUGIN_GUIDE.fr)
+Voir aussi : [Directives du REPL](Directives-REPL) · [Guide des plugins](Guide-des-Plugins)
 
 ---
 
@@ -112,7 +112,7 @@ directives:        # Facultatif : redéfinition des directives du REPL
 
 `metadata` et `commands` sont obligatoires. `global_options` est
 facultative et vaut par défaut une liste vide. `directives` est
-facultative : voir [Directives du REPL](REPL_DIRECTIVES.fr).
+facultative : voir [Directives du REPL](Directives-REPL).
 
 ---
 
@@ -429,7 +429,7 @@ Détail complet d'une commande individuelle.
 - Identifiant principal de la commande
 - Utilisé en CLI : `monapp <nom>`
 - Convention : minuscules, pas d'espaces, utiliser des traits d'union pour les mots multiples (ex : `lancer-simulation`)
-- Ne peut pas commencer par `:`, qui signale les [directives du REPL](REPL_DIRECTIVES.fr)
+- Ne peut pas commencer par `:`, qui signale les [directives du REPL](Directives-REPL)
 
 **`aliases`** (liste de chaînes de caractères, optionnel, défaut `[]`) :
 - Noms alternatifs pour la même commande
@@ -1250,13 +1250,15 @@ Traitement... Terminé.
 dataproc > exporter resultats.csv
 Résultats exportés vers resultats.csv
 
-dataproc > aide exporter
-Commande : exporter
-Description : Exporter les résultats vers un fichier
+dataproc > :help exporter
+exporter — Exporter les résultats vers un fichier
+
+USAGE:
+    exporter <fichier-sortie> [options] [global options]
 ...
 
-dataproc > quitter
-Au revoir !
+dataproc > :quit
+Goodbye!
 ```
 
 ---

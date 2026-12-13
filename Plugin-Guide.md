@@ -1,6 +1,6 @@
 # Plugin Design
 
-**English** | **[Français](PLUGIN_GUIDE.fr)**
+**English** | **[Français](Guide-des-Plugins)**
 
 > Getting started with building and registering plugins for a third-party
 > application using the `dynamic-cli` crate.
@@ -12,7 +12,7 @@
   * Sandboxed WASM plugin implementation: [`WasmPlugin`](https://github.com/biface/dcli/issues/23)
 * **Last updated**: 2026-10-10 (v0.10.0)
 
-See also: [Configuration Syntax Reference](CONFIG_SYNTAX_REFERENCE) · [REPL Directives](REPL_DIRECTIVES)
+See also: [Configuration Syntax Reference](Syntax-Reference) · [REPL Directives](REPL-Directives)
 
 ---
 
@@ -64,7 +64,7 @@ In other words, a plugin — static or WASM — never declares its own commands.
 
 Whether a handler comes from a static plugin, a WASM plugin, or a direct call to `CliBuilder::register_sync_handler()`, each follows the same registration formalism in the YAML configuration file.
 
-A command entry names an `implementation`, and *something* must supply a handler under that exact name by the time `CliBuilder::build()` runs. For more on the YAML configuration, see the [Configuration Syntax Reference](CONFIG_SYNTAX_REFERENCE).
+A command entry names an `implementation`, and *something* must supply a handler under that exact name by the time `CliBuilder::build()` runs. For more on the YAML configuration, see the [Configuration Syntax Reference](Syntax-Reference).
 
 ```yaml
 commands:
@@ -172,7 +172,7 @@ CliBuilder::new()
     .run()
 ```
 
-These are ordinary application commands. Since v0.10.0 the REPL also has its own `:help`, `:quit` and `:exit` directives, available whether or not these commands exist (see [REPL Directives](REPL_DIRECTIVES)). The two do not collide: in the REPL, `exit` runs the `system_exit` command and `:exit` the directive.
+These are ordinary application commands. Since v0.10.0 the REPL also has its own `:help`, `:quit` and `:exit` directives, available whether or not these commands exist (see [REPL Directives](REPL-Directives)). The two do not collide: in the REPL, `exit` runs the `system_exit` command and `:exit` the directive.
 
 #### Shutdown callback
 
@@ -191,7 +191,7 @@ The callback runs before the process terminates; it is the application's respons
 
 ### Builtin plugins
 
-*Since v0.7.0 ([DT-025]({I}25)).*
+*Since v0.7.0 ([DT-025](https://github.com/biface/dcli/issues/25)).*
 
 Besides `SystemPlugin`, `dynamic-cli` ships single-purpose plugins. The first three split `SystemPlugin` into one plugin per command, for an application that only wants some of them; the last three are opt-in, each behind its own feature flag.
 
@@ -357,7 +357,7 @@ impl CommandHandler for ValidateConfigHandler {
 }
 ```
 
-Here is the complete `commands.yml` for `chrom-rs`, with the plugin's `validate-config` command integrated next to the existing `run` command. It spells out every option field — `short`, `long`, `default`, `choices` — including those that are optional and could be left out (see the [Configuration Syntax Reference](CONFIG_SYNTAX_REFERENCE)):
+Here is the complete `commands.yml` for `chrom-rs`, with the plugin's `validate-config` command integrated next to the existing `run` command. It spells out every option field — `short`, `long`, `default`, `choices` — including those that are optional and could be left out (see the [Configuration Syntax Reference](Syntax-Reference)):
 
 ```yaml
 metadata:
@@ -725,7 +725,7 @@ No other optional export exists in this version.
 
 #### Argument serialization
 
-Handler arguments are serialized into a byte buffer before crossing the host/guest boundary, as a map from each argument or option name to its value. Only scalar values cross: repeatable options (see the [Configuration Syntax Reference](CONFIG_SYNTAX_REFERENCE#repeatable-options)) are left out, since the WASM ABI predates them and has not been extended to carry them.
+Handler arguments are serialized into a byte buffer before crossing the host/guest boundary, as a map from each argument or option name to its value. Only scalar values cross: repeatable options (see the [Configuration Syntax Reference](Syntax-Reference#repeatable-options)) are left out, since the WASM ABI predates them and has not been extended to carry them.
 
 **YAML is the default format**, consistent with the framework's config-first principle. A plugin author who prefers JSON can request it on the host side via `WasmPlugin::with_format(WasmSerializationFormat::Json)` — this is a host-side setting; the guest simply needs to be written to parse whichever format the host is configured to send.
 
@@ -911,5 +911,5 @@ Each of these directions would constitute a new, explicitly versioned decision �
   a complete reference implementation.
 - [`plugin::wasm` module](https://docs.rs/dynamic-cli/latest/dynamic_cli/plugin/wasm/index.html) (docs.rs, `wasm-plugins` feature) — `WasmPlugin`,
   `WasmSerializationFormat`, the Rust-side WASM loader API.
-- [Configuration Syntax Reference](CONFIG_SYNTAX_REFERENCE) — full YAML
+- [Configuration Syntax Reference](Syntax-Reference) — full YAML
   command configuration syntax.
