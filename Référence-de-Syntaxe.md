@@ -3,7 +3,7 @@
 **[English](Syntax-Reference)** | **Français**
 
 **Version** : 1.0  
-**Dernière mise à jour** : 2026-10-10  
+**Dernière mise à jour** : 2026-12-13 (dynamic-cli 0.11.0)  
 **Format** : YAML ou JSON
 
 ---
@@ -24,10 +24,11 @@
 - [Options répétables](#options-répétables)
 - [Types d'arguments](#types-darguments)
 - [Règles de validation](#règles-de-validation)
+- [Grammaire de la ligne de commande](#grammaire-de-la-ligne-de-commande)
 - [Exemple complet](#exemple-complet)
 - [Bonnes pratiques](#bonnes-pratiques)
 
-Voir aussi : [Directives du REPL](Directives-REPL) · [Guide des plugins](Guide-des-Plugins)
+Voir aussi : [Aide](Aide) · [Directives du REPL](Directives-REPL) · [Guide des plugins](Guide-des-Plugins)
 
 ---
 
@@ -315,11 +316,74 @@ monapp --format json commande
 monapp -f yaml commande
 ```
 
-### Notes
+### Règles
 
-- Au moins un de `short` ou `long` doit être fourni
-- Les deux peuvent être fournis pour une flexibilité maximale
-- Les options globales sont passées à **tous** les handlers de commandes
+*Depuis la v0.11.0 ([DD-034](https://github.com/biface/dcli/issues/105)).
+Auparavant, les options globales étaient chargées et validées mais jamais
+analysées : en utiliser une échouait avec `UnknownOption`.*
+
+Une option globale porte un réglage que toutes les commandes d'une ligne
+doivent suivre, comme un niveau de verbosité. Sa valeur prévaut : aucune
+commande ne peut la redéfinir.
+
+**Configuration**
+
+- Au moins un de `short` ou `long` doit être fourni ; les deux peuvent
+  l'être.
+- Les noms, les drapeaux longs et les drapeaux courts sont uniques parmi
+  les options globales.
+- Une option de commande ne peut pas reprendre le `name`, le drapeau
+  `long` ou le drapeau `short` d'une option globale : la configuration est
+  rejetée avec `ConfigError::InvalidSchema`.
+- `repeatable: true` est refusé sur une option globale.
+
+**Sur la ligne de commande**
+
+- Une option globale peut apparaître n'importe où sur la ligne, y compris
+  avant la première commande : `monapp -v charger donnees.csv` et
+  `monapp charger donnees.csv -v` sont équivalents.
+- Elle porte une seule valeur pour toute la ligne. La donner deux fois est
+  une erreur (`DuplicateGlobalOption`), même dans deux commandes d'un
+  chaînage.
+- Chaque commande d'un [chaînage](#chaînage-de-commandes) reçoit la même
+  valeur.
+- `default` s'applique quand l'option n'est donnée nulle part sur la
+  ligne.
+- `choices` restreint la valeur ; toute autre valeur échoue avec
+  `InvalidChoice`.
+- Une option globale `required: true` absente de la ligne la fait échouer
+  avant qu'aucune commande ne s'exécute (`MissingGlobalOption`).
+
+**REPL et scripts**
+
+- Lancer l'application avec uniquement des options globales
+  (`monapp --verbose`) ouvre le REPL avec ces valeurs pour toute la
+  session, `:load` compris. Une ligne ne peut pas les redonner
+  (`GlobalOptionSetAtLaunch`).
+- Une option globale non fixée au lancement peut être donnée sur une
+  ligne ; sa valeur ne vaut que pour cette ligne.
+- Dans un script exécuté par `run_script()`, chaque ligne porte ses
+  propres valeurs.
+
+**Handlers**
+
+Un handler lit la valeur avec `ParsedArgs::get_global()`, à part des
+arguments et des options propres à la commande :
+
+```rust
+let verbose = args.get_global("verbose") == Some("true");
+let format = args.get_global("format").unwrap_or("text");
+```
+
+`get_global()` renvoie la valeur donnée sur la ligne ou au lancement du
+REPL, sinon la valeur `default`, sinon `None`. Le framework garantit que la
+valeur parvient à chaque handler. La faire prévaloir sur un réglage de
+commande portant sur le même sujet (une option `--detail` propre à une
+commande à côté d'un `--verbose` global) revient à l'application.
+
+**Aide** : l'aide de l'application et celle de chaque commande listent les
+options globales dans une section `GLOBAL OPTIONS`, et `--help --verbose`
+en décrit une (voir [Aide](Aide)).
 
 ---
 
@@ -831,6 +895,12 @@ plusieurs sous-paramètres `clé=valeur`. `dynamic-cli` accumule chaque
 occurrence dans l'ordre de la ligne de commande ; le handler les reçoit
 toutes.
 
+*Dans le REPL depuis la v0.11.0 ([#106](https://github.com/biface/dcli/issues/106)) :*
+les lignes tapées à l'invite ou rejouées par `:load` conservent toutes
+leurs occurrences et échouent avec les mêmes erreurs qu'en CLI. Une ligne
+qui donne une valeur à un sous-paramètre `secure: true` n'entre pas dans
+l'historique du REPL.
+
 ### Structure
 
 ```yaml
@@ -877,6 +947,10 @@ options:
   connaissance du domaine ; les occurrences partiellement chevauchantes
   (même `file`, `resolution` différente, par exemple) sont acceptées et
   laissées à la charge du handler.
+- Les erreurs désignent l'option par son drapeau tel que déclaré
+  (`--output`, ou `-o` pour une option sans drapeau long), et leur
+  indication renvoie à l'aide de l'élément en cause : `Run --help export
+  --output csv to see the valid keys.` (voir [Aide](Aide)).
 
 ### Exemple
 
@@ -1062,6 +1136,79 @@ Utiliser un tableau vide si aucune validation n'est nécessaire :
 ```yaml
 validation: []
 ```
+
+---
+
+## Grammaire de la ligne de commande
+
+*Depuis la v0.11.0 ([DA-032](https://github.com/biface/dcli/issues/103)).*
+
+La configuration fixe le contenu d'une application : ses commandes, les
+noms, les types, les `choices`, les champs `required`, l'ordre des
+arguments et les clés de chaque discriminant. Les deux grammaires
+ci-dessous fixent la forme commune à toutes les applications. Elles sont
+écrites en EBNF (`,` séquence, `|` alternative, `[ ]` facultatif, `{ }`
+zéro ou plusieurs fois).
+
+### Structure abstraite
+
+Ce que signifie une ligne de commande, quelle que soit la syntaxe de
+saisie. L'aide parcourt cette structure pour trouver l'élément que
+désigne `--help <commande> <élément>...`.
+
+```ebnf
+invocation        = command , { element } ;
+element           = argument | option | global_option ;
+option            = scalar_option | repeatable_option ;
+scalar_option     = option_ref , [ value ] ;
+repeatable_option = option_ref , discriminant , { parameter } ;
+parameter         = key , value ;
+```
+
+### Syntaxe CLI
+
+Comment la CLI, les scripts et le REPL la saisissent aujourd'hui.
+
+```ebnf
+launch_line       = { scalar_flag } ;                    (* options globales seules : ouvre le REPL *)
+cli_line          = { scalar_flag } , segment , { segment } ;   (* chaînage *)
+repl_line         = directive | { scalar_flag } , segment ;     (* une commande par ligne *)
+segment           = command_name , { value | flag_use } ;
+flag_use          = scalar_flag | repeatable_flag ;
+scalar_flag       = flag , [ value ]
+                  | long_flag , "=" , value
+                  | short_flag , attached_value ;
+repeatable_flag   = flag , discriminant , { key , "=" , value } ;
+flag              = long_flag | short_flag ;
+long_flag         = "--" , name ;
+short_flag        = "-" , letter ;
+directive         = ":" , directive_name , { word } ;
+```
+
+À lire avec la configuration :
+
+- Un drapeau placé avant la première commande est une option globale.
+  Après une commande, un drapeau est cherché d'abord parmi les options de
+  cette commande, puis parmi les options globales.
+- Une option booléenne ne prend pas de valeur : `--verbose`. Toute autre
+  option scalaire prend le mot suivant, la valeur après `=`
+  (`--format=json`) ou la valeur collée à un drapeau court (`-fjson`).
+- Une option répétable n'accepte que la forme espacée : `--output=csv` et
+  `-ocsv` sont refusés.
+- `-` suivi d'un chiffre est une valeur, pas un drapeau court : les
+  nombres négatifs n'ont pas besoin de guillemets (`push -5`).
+- Un segment se termine quand tous les arguments positionnels de la
+  commande sont donnés et que le mot nu suivant désigne une commande
+  ([chaînage](#chaînage-de-commandes)). D'où la
+  [limitation connue](#limitation-connue) : une valeur d'argument et un
+  nom de commande ont la même forme.
+- Dans le REPL, les mots sont découpés comme dans un shell, guillemets
+  compris (`ajouter "Écrire la doc"`) ; une ligne porte une commande, et
+  une ligne qui commence par `:` est une [directive](Directives-REPL).
+
+> La syntaxe CLI publiée avec [DA-032](https://github.com/biface/dcli/issues/103) ne montrait ni la valeur
+> collée à un drapeau court, ni le refus des formes `=` et collée pour
+> les options répétables. La grammaire ci-dessus suit le parser.
 
 ---
 

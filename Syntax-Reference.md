@@ -3,7 +3,7 @@
 **English** | **[Français](Référence-de-Syntaxe)**
 
 **Version**: 1.0  
-**Last Updated**: 2026-10-10  
+**Last Updated**: 2026-12-13 (dynamic-cli 0.11.0)  
 **Format**: YAML or JSON
 
 ---
@@ -24,10 +24,11 @@
 - [Repeatable Options](#repeatable-options)
 - [Argument Types](#argument-types)
 - [Validation Rules](#validation-rules)
+- [Command-Line Grammar](#command-line-grammar)
 - [Complete Example](#complete-example)
 - [Best Practices](#best-practices)
 
-See also: [REPL Directives](REPL-Directives) · [Plugin Guide](Plugin-Guide)
+See also: [Help](Help) · [REPL Directives](REPL-Directives) · [Plugin Guide](Plugin-Guide)
 
 ---
 
@@ -311,11 +312,67 @@ myapp --format json command
 myapp -f yaml command
 ```
 
-### Notes
+### Rules
 
-- At least one of `short` or `long` must be provided
-- Both can be provided for maximum flexibility
-- Global options are passed to **every** command handler
+*Since v0.11.0 ([DD-034](https://github.com/biface/dcli/issues/105)).
+Before, global options were loaded and validated but never parsed: using
+one failed with `UnknownOption`.*
+
+A global option carries a setting that every command of a line must
+follow, such as a verbosity level. Its value prevails: no command can
+override it.
+
+**Configuration**
+
+- At least one of `short` or `long` must be provided; both can be.
+- Names, long flags and short flags are unique among the global options.
+- A command option may not reuse the `name`, the `long` flag or the
+  `short` flag of a global option: the configuration is rejected with
+  `ConfigError::InvalidSchema`.
+- `repeatable: true` is rejected on a global option.
+
+**On the command line**
+
+- A global option may appear anywhere on the line, before the first
+  command included: `myapp -v load data.csv` and `myapp load data.csv -v`
+  are the same.
+- It holds one value for the whole line. Giving it twice is an error
+  (`DuplicateGlobalOption`), even in two commands of a chain.
+- Every command of a [chain](#command-chaining) receives the same value.
+- `default` applies when the option is given nowhere on the line.
+- `choices` restricts the value; any other value fails with
+  `InvalidChoice`.
+- A `required: true` global option missing from the line fails it before
+  any command runs (`MissingGlobalOption`).
+
+**REPL and scripts**
+
+- Launching the application with global options only (`myapp --verbose`)
+  opens the REPL with those values for the whole session, `:load`
+  included. A line cannot give them again (`GlobalOptionSetAtLaunch`).
+- A global option not set at launch may be given on a line; its value
+  applies to that line only.
+- In a script run by `run_script()`, each line holds its own values.
+
+**Handlers**
+
+A handler reads the value with `ParsedArgs::get_global()`, apart from the
+command's own arguments and options:
+
+```rust
+let verbose = args.get_global("verbose") == Some("true");
+let format = args.get_global("format").unwrap_or("text");
+```
+
+`get_global()` returns the value given on the line or at REPL launch,
+else the `default`, else `None`. The framework guarantees that the value
+reaches every handler. Making it prevail over a command-level setting on
+the same subject (a command's own `--detail` next to a global
+`--verbose`) is up to the application.
+
+**Help**: the application help and each command help list the global
+options in a `GLOBAL OPTIONS` section, and `--help --verbose` describes
+one of them (see [Help](Help)).
 
 ---
 
@@ -811,6 +868,11 @@ after the flag, drawn from `choices` — followed by zero or more `key=value`
 sub-parameters. `dynamic-cli` accumulates every occurrence in command-line
 order; the handler receives them all.
 
+*In the REPL since v0.11.0 ([#106](https://github.com/biface/dcli/issues/106)):*
+lines typed at the prompt or replayed by `:load` keep every occurrence and
+fail with the same errors as the CLI. A line that gives a value to a
+`secure: true` sub-parameter is kept out of the REPL history.
+
 ### Structure
 
 ```yaml
@@ -854,6 +916,10 @@ options:
   only overlap the framework can detect without domain knowledge;
   partially-overlapping occurrences (same `file`, different `resolution`,
   say) are accepted and left to the handler to reconcile.
+- Errors name the option by its flag as declared (`--output`, or `-o`
+  for an option without a long flag), and their hint points at the help
+  of the item at fault: `Run --help export --output csv to see the valid
+  keys.` (see [Help](Help)).
 
 ### Example
 
@@ -1037,6 +1103,76 @@ Use empty array if no validation needed:
 ```yaml
 validation: []
 ```
+
+---
+
+## Command-Line Grammar
+
+*Since v0.11.0 ([DA-032](https://github.com/biface/dcli/issues/103)).*
+
+The configuration fixes the content of an application: its commands,
+names, types, `choices`, `required` fields, argument order, and the keys
+of each discriminant. The two grammars below fix the shape every
+application shares. They are written in EBNF (`,` sequence, `|`
+alternative, `[ ]` optional, `{ }` zero or more).
+
+### Abstract structure
+
+What a command line means, whatever the input syntax. Help walks this
+structure to find the item that `--help <command> <item>...` names.
+
+```ebnf
+invocation        = command , { element } ;
+element           = argument | option | global_option ;
+option            = scalar_option | repeatable_option ;
+scalar_option     = option_ref , [ value ] ;
+repeatable_option = option_ref , discriminant , { parameter } ;
+parameter         = key , value ;
+```
+
+### CLI syntax
+
+How the CLI, scripts and the REPL type it today.
+
+```ebnf
+launch_line       = { scalar_flag } ;                    (* global options only: opens the REPL *)
+cli_line          = { scalar_flag } , segment , { segment } ;   (* chaining *)
+repl_line         = directive | { scalar_flag } , segment ;     (* one command per line *)
+segment           = command_name , { value | flag_use } ;
+flag_use          = scalar_flag | repeatable_flag ;
+scalar_flag       = flag , [ value ]
+                  | long_flag , "=" , value
+                  | short_flag , attached_value ;
+repeatable_flag   = flag , discriminant , { key , "=" , value } ;
+flag              = long_flag | short_flag ;
+long_flag         = "--" , name ;
+short_flag        = "-" , letter ;
+directive         = ":" , directive_name , { word } ;
+```
+
+Read with the configuration:
+
+- A flag before the first command is a global option. After a command,
+  a flag is looked up among that command's options first, then among the
+  global options.
+- A boolean option takes no value: `--verbose`. Any other scalar option
+  takes the next word, or the value after `=` (`--format=json`), or the
+  value attached to a short flag (`-fjson`).
+- A repeatable option only takes the spaced form: `--output=csv` and
+  `-ocsv` are rejected.
+- `-` followed by a digit is a value, not a short flag, so negative
+  numbers need no quoting: `push -5`.
+- A segment ends when the command's positional arguments are all given
+  and the next bare word names a command ([chaining](#command-chaining)).
+  Hence the [known limitation](#known-limitation): an argument value and
+  a command name have the same form.
+- In the REPL, words are split like in a shell, quotes included
+  (`add "Write docs"`); a line holds one command, and a line starting
+  with `:` is a [directive](REPL-Directives).
+
+> The CLI syntax published with [DA-032](https://github.com/biface/dcli/issues/103) did not show the value
+> attached to a short flag, nor the rejection of `=` and attached forms
+> for repeatable options. The grammar above follows the parser.
 
 ---
 

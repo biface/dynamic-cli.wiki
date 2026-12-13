@@ -13,8 +13,9 @@ permet de renommer une directive et de remplacer ses alias et sa
 description, par exemple pour les traduire. Elle ne permet ni d'ajouter
 une directive, ni d'en retirer une, ni de modifier ses arguments.
 
-Les directives n'existent que dans le REPL. En mode CLI, `--help` / `-h`
-s'utilisent comme avant ; ils restent aussi disponibles dans le REPL.
+Les directives n'existent que dans le REPL. En mode CLI, utilisez
+`--help`, que le REPL accepte aussi, de même que `-h` ; les formes de
+chaque mode sont listées dans [Aide](Aide#formes-selon-le-mode).
 
 ---
 

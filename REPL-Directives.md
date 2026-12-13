@@ -12,8 +12,9 @@ directives is fixed by the version of `dynamic-cli`. The optional
 replace its aliases and description, for instance to translate them. It
 cannot add a directive, remove one or change its arguments.
 
-Directives exist only in the REPL. In CLI mode, use `--help` / `-h` as
-before; they also keep working in the REPL.
+Directives exist only in the REPL. In CLI mode, use `--help`, which the
+REPL accepts too, along with `-h`; the forms of each mode are listed in
+[Help](Help#forms-by-mode).
 
 ---
 
